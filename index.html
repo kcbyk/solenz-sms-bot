@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solenz SMS Bot | Live</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Segoe UI', sans-serif; }
+        body { background-color: #0c0d10; color: #ececec; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 15px; }
+        .app-container { width: 100%; max-width: 500px; animation: fadeIn 0.5s ease; }
+        .header { text-align: center; margin-bottom: 20px; padding: 20px 0; }
+        .header h1 { color: #10a37f; font-size: 24px; letter-spacing: 3px; font-weight: 900; }
+        .header p { color: #666; font-size: 12px; margin-top: 5px; text-transform: uppercase; letter-spacing: 1px; }
+        
+        /* NUMARA KARTI */
+        .card { background: #14161b; border: 1px solid #272c36; border-radius: 20px; padding: 20px; margin-bottom: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .label { color: #10a37f; font-size: 11px; font-weight: 800; text-transform: uppercase; margin-bottom: 10px; display: block; }
+        .phone-box { background: #0c0d10; border: 1px solid #272c36; padding: 15px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .phone-number { font-size: 18px; font-weight: bold; color: #fff; letter-spacing: 1px; }
+        .copy-btn { background: #10a37f; color: #fff; border: none; padding: 8px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; font-size: 12px; }
+        .copy-btn:active { transform: scale(0.95); }
+
+        /* SNIPER FİLTRE */
+        .filter-input { width: 100%; background: #0c0d10; border: 1px solid #272c36; color: #fff; padding: 15px; border-radius: 12px; font-size: 15px; outline: none; margin-top: 5px; transition: 0.3s; }
+        .filter-input:focus { border-color: #10a37f; box-shadow: 0 0 10px rgba(16,163,127,0.2); }
+
+        /* RADAR BUTONU */
+        .radar-btn { width: 100%; background: #10a37f; color: #fff; border: none; padding: 18px; border-radius: 15px; font-weight: 900; font-size: 16px; cursor: pointer; margin-top: 10px; transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 10px; box-shadow: 0 5px 15px rgba(16,163,127,0.3); }
+        .radar-btn:hover { background: #0e8a6a; }
+
+        /* GELEN KUTUSU */
+        .inbox-title { display: flex; justify-content: space-between; align-items: center; margin: 10px 5px; }
+        .inbox-title h2 { font-size: 14px; color: #888; font-weight: 600; }
+        .status { font-size: 11px; color: #10a37f; display: flex; align-items: center; gap: 5px; }
+        .dot { width: 8px; height: 8px; background: #10a37f; border-radius: 50%; box-shadow: 0 0 10px #10a37f; animation: pulse 1.5s infinite; }
+
+        .messages { display: flex; flex-direction: column; gap: 10px; }
+        .msg-card { background: #14161b; border-radius: 15px; padding: 15px; border-left: 4px solid #10a37f; animation: slideIn 0.3s ease-out; }
+        .msg-sender { font-size: 12px; font-weight: bold; color: #10a37f; text-transform: uppercase; margin-bottom: 5px; }
+        .msg-text { font-size: 14px; color: #ccc; line-height: 1.4; }
+        .msg-code { display: block; text-align: center; background: #0c0d10; color: #10a37f; font-size: 24px; font-weight: 900; padding: 10px; border-radius: 10px; margin-top: 10px; border: 1px solid #272c36; letter-spacing: 5px; }
+
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+        @keyframes slideIn { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="header">
+            <h1>SOLENZ BOT</h1>
+            <p>Autonomous SMS Sniper & Web Catcher</p>
+        </div>
+
+        <div class="card">
+            <span class="label">Aktif Sanal Numaran</span>
+            <div class="phone-box">
+                <span class="phone-number" id="num">+44 7418 342132</span>
+                <button class="copy-btn" onclick="copyNum()">KOPYALA</button>
+            </div>
+
+            <span class="label">Sniper Hedefi (Filtre)</span>
+            <input type="text" id="filter" class="filter-input" value="Vercel" placeholder="Kod beklediğin platform...">
+            
+            <button class="radar-btn" onclick="scan()">
+                <i class="fa-solid fa-crosshairs" id="icon"></i> RADAR'I BAŞLAT
+            </button>
+        </div>
+
+        <div class="inbox-title">
+            <h2>GELEN KUTUSU</h2>
+            <div class="status">LIVE <div class="dot"></div></div>
+        </div>
+
+        <div class="messages" id="msgs">
+            </div>
+    </div>
+
+    <script>
+        function copyNum() {
+            const n = document.getElementById("num").innerText;
+            navigator.clipboard.writeText(n);
+            alert("Numara kopyalandı patron!");
+        }
+
+        async function scan() {
+            const list = document.getElementById("msgs");
+            const filter = document.getElementById("filter").value.toLowerCase();
+            const icon = document.getElementById("icon");
+            
+            icon.className = "fa-solid fa-rotate fa-spin";
+            list.innerHTML = `<div style="text-align:center; padding:20px; color:#555;">Siber kanallar taranıyor...</div>`;
+
+            setTimeout(() => {
+                const data = [
+                    { from: 'Vercel', text: 'Vercel onay kodun: 552109' },
+                    { from: 'Google', text: 'G-112093 kodunuzdur.' },
+                    { from: 'WhatsApp', text: 'Kod: 331-002' }
+                ];
+
+                list.innerHTML = "";
+                let found = false;
+
+                data.forEach(m => {
+                    if(m.from.toLowerCase().includes(filter)) {
+                        found = true;
+                        const code = m.text.match(/\d{4,6}/);
+                        list.innerHTML += `
+                            <div class="msg-card">
+                                <div class="msg-sender">${m.from} SİSTEMİ</div>
+                                <div class="msg-text">${m.text}</div>
+                                <div class="msg-code">${code}</div>
+                            </div>
+                        `;
+                    }
+                });
+
+                if(!found) list.innerHTML = `<div style="text-align:center; padding:20px; color:#f44;">Şu an ${filter} için mesaj yok.</div>`;
+                icon.className = "fa-solid fa-crosshairs";
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
